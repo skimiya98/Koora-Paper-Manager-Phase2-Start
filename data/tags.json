@@ -1,0 +1,43 @@
+
+[
+  {
+    "id": 1,
+    "name": "Deep Learning"
+  },
+  {
+    "id": 2,
+    "name": "Medical Imaging"
+  },
+  {
+    "id": 3,
+    "name": "Signal Processing"
+  },
+  {
+    "id": 4,
+    "name": "Data Science"
+  },
+  {
+    "id": 5,
+    "name": "Edge Computing"
+  },
+  {
+    "id": 6,
+    "name": "Optimization"
+  },
+  {
+    "id": 7,
+    "name": "Machine Learning"
+  },
+  {
+    "id": 8,
+    "name": "Cloud Computing"
+  },
+  {
+    "id": 9,
+    "name": "Cybersecurity"
+  },
+  {
+    "id": 10,
+    "name": "Biomedical"
+  }
+]

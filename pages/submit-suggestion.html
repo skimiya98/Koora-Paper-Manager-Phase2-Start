@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Suggestion | Koora Paper Manager</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .form-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+        }
+
+        .form-container h1 {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #555;
+        }
+
+        #successMessage {
+            margin-top: 18px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .form-container {
+                margin: 20px 12px;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="form-container">
+
+        <h1>Submit a Paper Suggestion</h1>
+
+        <p>
+            Send a correction or improvement suggestion to the paper author.
+        </p>
+
+        <form id="suggestionForm">
+
+            <div class="form-group">
+                <label for="paperSelect">Select Paper</label>
+
+                <select id="paperSelect" required>
+                    <option value="">Loading papers...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="senderName">Your Name</label>
+
+                <input
+                    type="text"
+                    id="senderName"
+                    placeholder="Enter your name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="suggestionText">
+                    Suggestion / Correction
+                </label>
+
+                <textarea
+                    id="suggestionText"
+                    placeholder="Describe your suggestion..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="attachment">
+                    Attachment (Optional)
+                </label>
+
+                <input
+                    type="file"
+                    id="attachment"
+                >
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Submit Suggestion
+            </button>
+
+        </form>
+
+        <p id="successMessage" aria-live="polite"></p>
+
+        <p>
+            <a href="papers.html">Back to Paper Library</a>
+        </p>
+
+    </main>
+
+    <!-- Load activity tracking before the main script -->
+    <script src="../js/activity.js"></script>
+    <script src="../js/submit-suggestion.js"></script>
+
+</body>
+</html>

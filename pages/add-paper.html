@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Paper | Koora Paper Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            color: #263238;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+
+        .back-link {
+            color: #3976c5;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d5dce5;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .submit-btn {
+            background: #3976c5;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e8edf3;
+            color: #333;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Add New Paper</h1>
+        <a class="back-link" href="papers.html">
+            ← Back to Paper Library
+        </a>
+    </div>
+
+    <form id="paperForm">
+
+        <div class="form-grid">
+
+            <div class="form-group full-width">
+                <label for="title">Paper Title *</label>
+                <input type="text" id="title" required
+                       placeholder="Enter paper title">
+            </div>
+
+            <div class="form-group">
+                <label for="authors">Authors *</label>
+                <input type="text" id="authors" required
+                       placeholder="Separate names with commas">
+            </div>
+
+            <div class="form-group">
+                <label for="year">Publication Year *</label>
+                <input type="number" id="year" required
+                       min="1900" max="2100">
+            </div>
+
+            <div class="form-group">
+                <label for="doi">DOI</label>
+                <input type="text" id="doi"
+                       placeholder="Enter DOI">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" required>
+                    <option value="">Select category</option>
+                    <option value="1">Healthcare</option>
+                    <option value="2">Signal Processing</option>
+                    <option value="3">Computer Science</option>
+                    <option value="4">Information Systems</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="tags">Tags</label>
+                <select id="tags" multiple>
+                    <option value="1">Deep Learning</option>
+                    <option value="2">Medical Imaging</option>
+                    <option value="3">Signal Processing</option>
+                    <option value="4">Data Science</option>
+                    <option value="5">Edge Computing</option>
+                    <option value="6">Optimization</option>
+                    <option value="7">Machine Learning</option>
+                    <option value="8">Cloud Computing</option>
+                    <option value="9">Cybersecurity</option>
+                    <option value="10">Biomedical</option>
+                </select>
+                <small>Hold Ctrl to select multiple tags.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="visibility">Visibility *</label>
+                <select id="visibility" required>
+                    <option value="PRIVATE">Private</option>
+                    <option value="PUBLIC">Public</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="uploadOption">Upload Option *</label>
+                <select id="uploadOption" required>
+                    <option value="">Select an option</option>
+                    <option value="1">Option 1 - Free</option>
+                    <option value="2">Option 2 - Free</option>
+                    <option value="3">Option 3 - Free</option>
+                    <option value="4">Option 4 - Free</option>
+                    <option value="5">Option 5 - Subscription</option>
+                    <option value="6">Option 6 - Subscription</option>
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="abstract">Abstract *</label>
+                <textarea id="abstract" required
+                          placeholder="Write a short abstract..."></textarea>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="pdf">Upload PDF *</label>
+                <input type="file" id="pdf" accept=".pdf,application/pdf"
+                       required>
+            </div>
+
+        </div>
+
+        <div class="buttons">
+            <button type="submit" class="submit-btn">
+                Submit Paper
+            </button>
+
+            <button type="reset" class="cancel-btn">
+                Clear Form
+            </button>
+        </div>
+
+        <p id="message"></p>
+
+    </form>
+</div>
+
+<script src="../js/activity.js"></script>
+
+<script>
+    const form = document.getElementById("paperForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const pdf = document.getElementById("pdf").files[0];
+        const option = Number(
+            document.getElementById("uploadOption").value
+        );
+
+        if (!pdf || (
+            pdf.type !== "application/pdf" &&
+            !pdf.name.toLowerCase().endsWith(".pdf")
+        )) {
+            message.style.color = "red";
+            message.textContent = "Please select a valid PDF file.";
+            return;
+        }
+
+        if (option > 4) {
+            message.style.color = "#c27a00";
+            message.textContent =
+                "This option requires an active subscription.";
+            return;
+        }
+
+        const newPaper = {
+            id: Date.now(),
+            title: document.getElementById("title").value.trim(),
+
+            authors: document.getElementById("authors").value
+                .split(",")
+                .map(name => name.trim())
+                .filter(Boolean),
+
+            year: Number(document.getElementById("year").value),
+            doi: document.getElementById("doi").value.trim(),
+
+            categoryId: Number(
+                document.getElementById("category").value
+            ),
+
+            tagIds: Array.from(
+                document.getElementById("tags").selectedOptions
+            ).map(tag => Number(tag.value)),
+
+            visibility: document.getElementById("visibility").value,
+            uploadOption: option,
+
+            abstract: document.getElementById("abstract").value.trim(),
+            pdfPath: pdf.name,
+            isDeleted: false
+        };
+
+        try {
+            const savedPapers = JSON.parse(
+                localStorage.getItem("kooraLocalPapers") || "[]"
+            );
+
+            savedPapers.push(newPaper);
+
+            localStorage.setItem(
+                "kooraLocalPapers",
+                JSON.stringify(savedPapers)
+            );
+
+            message.style.color = "green";
+            message.textContent = "Paper saved successfully!";
+
+            form.reset();
+
+        } catch (error) {
+            console.error(error);
+            message.style.color = "red";
+            message.textContent = "Could not save the paper.";
+        }
+    });
+</script>
+
+</body>
+</html>
+
+

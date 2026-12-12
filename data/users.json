@@ -1,0 +1,31 @@
+
+[
+    {
+        "id": 1,
+        "name": "Alex Morgan",
+        "email": "alex@example.com",
+        "role": "Admin",
+        "status": "Active"
+    },
+    {
+        "id": 2,
+        "name": "Sarah Johnson",
+        "email": "sarah@example.com",
+        "role": "Researcher",
+        "status": "Active"
+    },
+    {
+        "id": 3,
+        "name": "Daniel Kim",
+        "email": "daniel@example.com",
+        "role": "Researcher",
+        "status": "Active"
+    },
+    {
+        "id": 4,
+        "name": "Emma Wilson",
+        "email": "emma@example.com",
+        "role": "Researcher",
+        "status": "Inactive"
+    }
+]

@@ -1,0 +1,63 @@
+
+[
+  {
+    "id": 1,
+    "title": "Deep Learning Approaches in Medical Imaging",
+    "authors": ["Sarah Johnson", "Daniel Kim"],
+    "year": 2025,
+    "doi": "10.1000/medimg.2025.014",
+    "categoryId": 1,
+    "tagIds": [1, 2],
+    "visibility": "PRIVATE",
+    "ownerId": 1,
+    "ownerName": "Alex Morgan",
+    "pdfPath": "assets/papers/medical-imaging.pdf",
+    "abstract": "A review of deep learning methods for medical image analysis.",
+    "isDeleted": false
+  },
+  {
+    "id": 2,
+    "title": "Data-driven Methods for Signal Analysis",
+    "authors": ["Michael Chen"],
+    "year": 2024,
+    "doi": "10.1000/signal.2024.008",
+    "categoryId": 2,
+    "tagIds": [3, 4],
+    "visibility": "PUBLIC",
+    "ownerId": 1,
+    "ownerName": "Alex Morgan",
+    "pdfPath": "assets/papers/signal-analysis.pdf",
+    "abstract": "An overview of data-driven approaches for signal processing.",
+    "isDeleted": false
+  },
+  {
+    "id": 3,
+    "title": "Efficient Models for Edge Computing",
+    "authors": ["Alex Morgan", "Priya Shah"],
+    "year": 2023,
+    "doi": "10.1000/edge.2023.021",
+    "categoryId": 3,
+    "tagIds": [5, 6],
+    "visibility": "PRIVATE",
+    "ownerId": 1,
+    "ownerName": "Alex Morgan",
+    "pdfPath": "assets/papers/edge-computing.pdf",
+    "abstract": "A study of lightweight computational models for edge devices.",
+    "isDeleted": false
+  },
+  {
+    "id": 4,
+    "title": "A Survey of Human Activity Recognition",
+    "authors": ["Emma Wilson", "Noah Brown"],
+    "year": 2022,
+    "doi": "10.1000/har.2022.033",
+    "categoryId": 2,
+    "tagIds": [3, 7],
+    "visibility": "PUBLIC",
+    "ownerId": 2,
+    "ownerName": "Jordan Lee",
+    "pdfPath": "assets/papers/activity-recognition.pdf",
+    "abstract": "A survey of sensing techniques and machine learning methods.",
+    "isDeleted": false
+  }
+]

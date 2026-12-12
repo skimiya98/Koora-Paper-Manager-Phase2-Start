@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Koora Paper Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="app-page">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand sidebar-brand" href="dashboard.html"><span class="brand-mark">K</span><span><strong>koora</strong><small>paper manager</small></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="dashboard.html"><span>▦</span> Dashboard</a>
+        <a class="nav-link" href="#"><span>▤</span> My papers</a>
+        <a class="nav-link" href="#"><span>＋</span> Add a paper</a>
+        <a class="nav-link" href="#"><span>⌕</span> Explore library</a>
+        <a class="nav-link" href="#"><span>◇</span> Tags & categories</a>
+        <div class="workspace-label nav-spacer" id="adminLabel" hidden>ADMINISTRATION</div>
+        <a class="nav-link admin-only" href="#" hidden><span>♙</span> User management</a>
+        <a class="nav-link admin-only" href="#" hidden><span>▥</span> Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">?</span><strong>Need a hand?</strong><p>Your research workspace, all in one place.</p></div>
+        <button class="nav-link signout" id="signOut"><span>↪</span> Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuToggle" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Dashboard</strong></div>
+        <div class="topbar-right"><button class="icon-button" aria-label="Notifications">♧</button><div class="user-chip"><span class="avatar" id="avatarInitials">U</span><span><strong id="userName">User</strong><small id="userRole">Member</small></span></div></div>
+      </header>
+
+      <section class="page-content">
+        <div class="welcome-row"><div><span class="eyebrow">YOUR RESEARCH SPACE</span><h1 id="welcomeTitle">Good to see you.</h1><p>Here’s an overview of your paper library.</p></div><a class="btn btn-primary" href="#"><span>＋</span> Add new paper</a></div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon teal">▤</span><span class="stat-caption">IN YOUR LIBRARY</span></div><strong>24</strong><span class="stat-label">Total papers</span><div class="stat-foot">Across all categories</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">◈</span><span class="stat-caption">ACCESS LEVEL</span></div><strong>16</strong><span class="stat-label">Private papers</span><div class="stat-foot">Visible to you</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon gold">◎</span><span class="stat-caption">SHARED LIBRARY</span></div><strong>8</strong><span class="stat-label">Shared papers</span><div class="stat-foot">Available to collaborators</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon violet">◇</span><span class="stat-caption">ORGANIZATION</span></div><strong>12</strong><span class="stat-label">Used tags</span><div class="stat-foot">Helping you stay organized</div></article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel recent-panel"><div class="panel-heading"><div><h2>Recently added papers</h2><p>Your latest additions to the library</p></div><a href="#">View library <span>→</span></a></div>
+            <div class="paper-row"><div class="file-icon">PDF</div><div class="paper-info"><strong>Deep Learning Approaches in Medical Imaging</strong><span>Sarah Johnson · 2025</span><div class="tag-list"><span>Deep Learning</span><span>Healthcare</span></div></div><span class="visibility private">Private</span></div>
+            <div class="paper-row"><div class="file-icon">PDF</div><div class="paper-info"><strong>Data-driven Methods for Signal Analysis</strong><span>Michael Chen · 2024</span><div class="tag-list"><span>Signal Processing</span><span>Data Science</span></div></div><span class="visibility shared">Shared</span></div>
+            <div class="paper-row"><div class="file-icon">PDF</div><div class="paper-info"><strong>Efficient Models for Edge Computing</strong><span>Alex Morgan · 2023</span><div class="tag-list"><span>Computing</span><span>Optimization</span></div></div><span class="visibility private">Private</span></div>
+          </section>
+          <aside class="panel activity-panel"><div class="panel-heading"><div><h2>Quick actions</h2><p>Common tasks</p></div></div><a class="quick-action" href="#"><span class="quick-icon">＋</span><span><strong>Add a paper</strong><small>Upload a PDF and details</small></span><b>→</b></a><a class="quick-action" href="#"><span class="quick-icon">⌕</span><span><strong>Find a paper</strong><small>Search your library</small></span><b>→</b></a><a class="quick-action" href="#"><span class="quick-icon">◇</span><span><strong>Manage tags</strong><small>Organize your research</small></span><b>→</b></a><div class="tip-box"><span>✦ RESEARCH TIP</span><p>Use consistent tags to make related papers easier to find.</p></div></aside>
+        </div>
+        <footer class="app-footer">© 2026 Koora Paper Manager <span>Built for academic research</span></footer>
+      </section>
+    </main>
+  </div>
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+  <script src="../js/dashboard.js"></script>
+</body></html>

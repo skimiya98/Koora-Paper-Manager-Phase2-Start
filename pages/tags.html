@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tag Management | Koora Paper Manager</title>
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .tags-container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .tags-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tags-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .tag-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tag-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .tag-count {
+            font-size: 13px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .tag-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tag-form input {
+            flex: 1;
+            min-width: 180px;
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+        }
+
+        .tag-form button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+        }
+
+        .tag-form button:hover {
+            background: #555;
+        }
+
+        .tag-message {
+            margin-bottom: 15px;
+            color: #287a45;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="tags-container">
+
+    <div class="tags-header">
+        <div>
+            <h1>Tag Management</h1>
+            <p>Manage the tags used to organize research papers.</p>
+        </div>
+
+        <a href="admin-dashboard.html">Back to Admin Dashboard</a>
+    </div>
+
+    <form class="tag-form" id="tagForm">
+        <input
+            type="text"
+            id="tagName"
+            placeholder="Enter a new tag name"
+            required
+        >
+
+        <button type="submit">Add Tag</button>
+    </form>
+
+    <p id="tagMessage" class="tag-message"></p>
+
+    <div class="tags-grid" id="tagsGrid">
+        <p>Loading tags...</p>
+    </div>
+
+</main>
+
+<script src="../js/activity.js"></script>
+<script src="../js/tags.js"></script>
+
+</body>
+</html>
