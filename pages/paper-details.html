@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -116,25 +117,15 @@
         }
 
         @media (max-width: 600px) {
-            body {
-                padding: 15px;
-            }
+            body { padding: 15px; }
 
-            .info {
-                grid-template-columns: 1fr;
-            }
+            .info { grid-template-columns: 1fr; }
 
-            .container {
-                padding: 22px;
-            }
+            .container { padding: 22px; }
 
-            .pdf-viewer {
-                height: 450px;
-            }
+            .pdf-viewer { height: 450px; }
 
-            h1 {
-                font-size: 22px;
-            }
+            h1 { font-size: 22px; }
         }
     </style>
 </head>
@@ -154,197 +145,323 @@
 </div>
 
 <script>
-    const paperDetails = document.getElementById("paperDetails");
+const paperDetails = document.getElementById("paperDetails");
 
-    function escapeHtml(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[char]);
+const DB_NAME = "KooraPaperDB";
+const STORE_NAME = "paperFiles";
+
+let currentPdfUrl = null;
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function getSession() {
+    try {
+        return JSON.parse(localStorage.getItem("kooraSession"));
+    } catch {
+        return null;
+    }
+}
+
+function isAdmin(session) {
+    return String(session?.role || "").toUpperCase() === "ADMIN";
+}
+
+function canViewPaper(paper, session) {
+    if (!session || !paper || paper.isDeleted === true) {
+        return false;
     }
 
-    async function loadPaperDetails() {
-        try {
-            const [papersResponse, categoriesResponse, tagsResponse] =
-                await Promise.all([
-                    fetch("../data/papers.json"),
-                    fetch("../data/categories.json"),
-                    fetch("../data/tags.json")
-                ]);
+    const visibility = String(
+        paper.visibility || "PRIVATE"
+    ).toUpperCase();
 
-            if (!papersResponse.ok ||
-                !categoriesResponse.ok ||
-                !tagsResponse.ok) {
-                throw new Error("Could not load data files.");
+    if (isAdmin(session)) return true;
+
+    if (visibility === "PUBLIC") return true;
+
+    return String(paper.ownerId) === String(session.id);
+}
+
+function openDatabase() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function getStoredPdf(paperId) {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const request = transaction.objectStore(STORE_NAME)
+            .get(String(paperId));
+
+        request.onsuccess = () => {
+            db.close();
+            resolve(request.result || null);
+        };
+
+        request.onerror = () => {
+            db.close();
+            reject(request.error);
+        };
+    });
+}
+
+function showNotFound(title, description) {
+    paperDetails.innerHTML = `
+        <div class="not-found">
+            <h2>${escapeHtml(title)}</h2>
+            <p>${escapeHtml(description)}</p>
+        </div>
+    `;
+}
+
+async function loadPaperDetails() {
+    try {
+        const session = getSession();
+
+        if (!session) {
+            window.location.href = "../index.html";
+            return;
+        }
+
+        const [papersResponse, categoriesResponse, tagsResponse] =
+            await Promise.all([
+                fetch("../data/papers.json"),
+                fetch("../data/categories.json"),
+                fetch("../data/tags.json")
+            ]);
+
+        if (!papersResponse.ok ||
+            !categoriesResponse.ok ||
+            !tagsResponse.ok) {
+            throw new Error("Could not load data files.");
+        }
+
+        const originalPapers = await papersResponse.json();
+        const categories = await categoriesResponse.json();
+        const originalTags = await tagsResponse.json();
+
+        const savedPapers = JSON.parse(
+            localStorage.getItem("kooraLocalPapers") || "[]"
+        );
+
+        const savedTags = JSON.parse(
+            localStorage.getItem("kooraLocalTags") || "[]"
+        );
+
+        const papers = [
+            ...(Array.isArray(originalPapers) ? originalPapers : []),
+            ...(Array.isArray(savedPapers) ? savedPapers : [])
+        ];
+
+        const tags = [
+            ...(Array.isArray(originalTags) ? originalTags : []),
+            ...(Array.isArray(savedTags) ? savedTags : [])
+        ];
+
+        const params = new URLSearchParams(window.location.search);
+        const paperId = params.get("id");
+
+        if (!paperId) {
+            showNotFound("Paper Not Found", "Paper ID is missing.");
+            return;
+        }
+
+        const paper = papers.find(item =>
+            String(item.id) === String(paperId) &&
+            item.isDeleted !== true
+        );
+
+        if (!paper) {
+            showNotFound(
+                "Paper Not Found",
+                "The requested paper could not be found."
+            );
+            return;
+        }
+
+        // Check permission before rendering any paper information.
+        if (!canViewPaper(paper, session)) {
+            showNotFound(
+                "Access Denied",
+                "You do not have permission to view this private paper."
+            );
+            return;
+        }
+
+        const category = categories.find(item =>
+            String(item.id) === String(paper.categoryId)
+        );
+
+        const paperTagIds = (paper.tagIds || []).map(String);
+
+        const paperTags = tags.filter(tag =>
+            paperTagIds.includes(String(tag.id))
+        );
+
+        const authors = Array.isArray(paper.authors)
+            ? paper.authors.join(", ")
+            : paper.authors || "Not provided";
+
+        const pdfPath = String(paper.pdfPath || "");
+
+        let pdfContent = `
+            <div class="pdf-message">
+                PDF preview is not available.
+                The PDF file could not be found.
+            </div>
+        `;
+
+        if (pdfPath.startsWith("indexeddb:")) {
+            try {
+                const storedPdf = await getStoredPdf(paper.id);
+
+                if (storedPdf?.fileBlob) {
+                    currentPdfUrl = URL.createObjectURL(
+                        storedPdf.fileBlob
+                    );
+
+                    pdfContent = `
+                        <iframe
+                            class="pdf-viewer"
+                            src="${currentPdfUrl}"
+                            title="Paper PDF">
+                        </iframe>
+
+                        <a class="pdf-link"
+                           href="${currentPdfUrl}"
+                           target="_blank"
+                           rel="noopener">
+                           Open PDF in new tab
+                        </a>
+                    `;
+                }
+            } catch (error) {
+                console.error("PDF retrieval error:", error);
             }
 
-            const originalPapers = await papersResponse.json();
-            const categories = await categoriesResponse.json();
-            const originalTags = await tagsResponse.json();
+        } else if (
+            pdfPath.startsWith("assets/papers/") &&
+            !pdfPath.includes("..") &&
+            !pdfPath.includes("\\")
+        ) {
+            const safePdfPath = "../" + pdfPath;
 
-            const savedPapers = JSON.parse(
-                localStorage.getItem("kooraLocalPapers") || "[]"
-            );
+            pdfContent = `
+                <iframe
+                    class="pdf-viewer"
+                    src="${escapeHtml(safePdfPath)}"
+                    title="Paper PDF">
+                </iframe>
 
-            const savedTags = JSON.parse(
-                localStorage.getItem("kooraLocalTags") || "[]"
-            );
-
-            const papers = [
-                ...originalPapers,
-                ...(Array.isArray(savedPapers) ? savedPapers : [])
-            ];
-
-            const tags = [
-                ...originalTags,
-                ...(Array.isArray(savedTags) ? savedTags : [])
-            ];
-
-            const params = new URLSearchParams(window.location.search);
-            const paperId = params.get("id");
-
-            if (!paperId) {
-                throw new Error("Paper ID is missing.");
-            }
-
-            const paper = papers.find(item =>
-                String(item.id) === String(paperId) &&
-                item.isDeleted !== true
-            );
-
-            if (!paper) {
-                paperDetails.innerHTML = `
-                    <div class="not-found">
-                        <h2>Paper Not Found</h2>
-                        <p>The requested paper could not be found.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const category = categories.find(item =>
-                String(item.id) === String(paper.categoryId)
-            );
-
-            const paperTagIds = (paper.tagIds || []).map(Number);
-
-            const paperTags = tags.filter(tag =>
-                paperTagIds.includes(Number(tag.id))
-            );
-
-            const authors = Array.isArray(paper.authors)
-                ? paper.authors.join(", ")
-                : paper.authors || "Not provided";
-
-            const pdfPath = paper.pdfPath || "";
-
-            const safePdfPath =
-                pdfPath.startsWith("assets/papers/") &&
-                !pdfPath.includes("..") &&
-                !pdfPath.includes("\\")
-                    ? "../" + pdfPath
-                    : "";
-
-            paperDetails.innerHTML = `
-                <h1>${escapeHtml(paper.title)}</h1>
-
-                <div class="info">
-
-                    <div class="info-item">
-                        <strong>Authors</strong>
-                        <span>${escapeHtml(authors)}</span>
-                    </div>
-
-                    <div class="info-item">
-                        <strong>Publication Year</strong>
-                        <span>${escapeHtml(paper.year)}</span>
-                    </div>
-
-                    <div class="info-item">
-                        <strong>DOI</strong>
-                        <span>${escapeHtml(paper.doi || "Not provided")}</span>
-                    </div>
-
-                    <div class="info-item">
-                        <strong>Category</strong>
-                        <span>${escapeHtml(category?.name || "Uncategorized")}</span>
-                    </div>
-
-                    <div class="info-item">
-                        <strong>Visibility</strong>
-                        <span>${escapeHtml(paper.visibility || "Not specified")}</span>
-                    </div>
-
-                    <div class="info-item">
-                        <strong>Paper ID</strong>
-                        <span>${escapeHtml(paper.id)}</span>
-                    </div>
-
-                </div>
-
-                <div class="section">
-                    <h2>Abstract</h2>
-                    <p class="abstract">
-                        ${escapeHtml(paper.abstract || "No abstract available.")}
-                    </p>
-                </div>
-
-                <div class="section">
-                    <h2>Tags</h2>
-
-                    ${
-                        paperTags.length
-                        ? paperTags.map(tag =>
-                            `<span class="tag">${escapeHtml(tag.name)}</span>`
-                          ).join("")
-                        : "<p>No tags available.</p>"
-                    }
-                </div>
-
-                <div class="section">
-                    <h2>PDF Document</h2>
-
-                    ${
-                        safePdfPath
-                        ? `
-                            <iframe
-                                class="pdf-viewer"
-                                src="${escapeHtml(safePdfPath)}"
-                                title="Paper PDF">
-                            </iframe>
-
-                            <a class="pdf-link"
-                               href="${escapeHtml(safePdfPath)}"
-                               target="_blank">
-                               Open PDF in new tab
-                            </a>
-                        `
-                        : `
-                            <div class="pdf-message">
-                                PDF preview is not available.
-                                The PDF file is not stored in the project assets.
-                            </div>
-                        `
-                    }
-                </div>
-            `;
-
-        } catch (error) {
-            console.error("Paper Details Error:", error);
-
-            paperDetails.innerHTML = `
-                <p class="not-found">
-                    Unable to load paper details.
-                    Please check the project files and try again.
-                </p>
+                <a class="pdf-link"
+                   href="${escapeHtml(safePdfPath)}"
+                   target="_blank"
+                   rel="noopener">
+                   Open PDF in new tab
+                </a>
             `;
         }
-    }
 
-    loadPaperDetails();
+        paperDetails.innerHTML = `
+            <h1>${escapeHtml(paper.title)}</h1>
+
+            <div class="info">
+
+                <div class="info-item">
+                    <strong>Authors</strong>
+                    <span>${escapeHtml(authors)}</span>
+                </div>
+
+                <div class="info-item">
+                    <strong>Publication Year</strong>
+                    <span>${escapeHtml(paper.year)}</span>
+                </div>
+
+                <div class="info-item">
+                    <strong>DOI</strong>
+                    <span>${escapeHtml(paper.doi || "Not provided")}</span>
+                </div>
+
+                <div class="info-item">
+                    <strong>Category</strong>
+                    <span>${escapeHtml(category?.name || "Uncategorized")}</span>
+                </div>
+
+                <div class="info-item">
+                    <strong>Visibility</strong>
+                    <span>${escapeHtml(
+                        String(paper.visibility || "PRIVATE").toUpperCase()
+                    )}</span>
+                </div>
+
+                <div class="info-item">
+                    <strong>Paper ID</strong>
+                    <span>${escapeHtml(paper.id)}</span>
+                </div>
+
+                <div class="info-item">
+                    <strong>Owner</strong>
+                    <span>${escapeHtml(paper.ownerName || "Unknown")}</span>
+                </div>
+
+            </div>
+
+            <div class="section">
+                <h2>Abstract</h2>
+                <p class="abstract">
+                    ${escapeHtml(paper.abstract || "No abstract available.")}
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>Tags</h2>
+
+                ${
+                    paperTags.length
+                    ? paperTags.map(tag =>
+                        `<span class="tag">${escapeHtml(tag.name)}</span>`
+                      ).join("")
+                    : "<p>No tags available.</p>"
+                }
+            </div>
+
+            <div class="section">
+                <h2>PDF Document</h2>
+                ${pdfContent}
+            </div>
+        `;
+
+    } catch (error) {
+        console.error("Paper Details Error:", error);
+
+        showNotFound(
+            "Unable to Load Paper",
+            "Please check the project files and try again."
+        );
+    }
+}
+
+window.addEventListener("beforeunload", () => {
+    if (currentPdfUrl) {
+        URL.revokeObjectURL(currentPdfUrl);
+    }
+});
+
+loadPaperDetails();
 </script>
 
 </body>

@@ -25,8 +25,42 @@ function escapeHtml(value) {
     })[char]);
 }
 
+function getSession() {
+    try {
+        return JSON.parse(localStorage.getItem("kooraSession"));
+    } catch {
+        return null;
+    }
+}
+
+function normalizeVisibility(value) {
+    return String(value || "PRIVATE").toUpperCase();
+}
+
+function isAdmin(session) {
+    return String(session?.role || "").toUpperCase() === "ADMIN";
+}
+
+function canViewPaper(paper, session) {
+    if (!session || paper.isDeleted === true) return false;
+
+    const visibility = normalizeVisibility(paper.visibility);
+
+    if (isAdmin(session)) return true;
+    if (visibility === "PUBLIC") return true;
+
+    return String(paper.ownerId) === String(session.id);
+}
+
 async function loadData() {
     try {
+        const session = getSession();
+
+        if (!session) {
+            window.location.href = "../index.html";
+            return;
+        }
+
         const [papersResponse, categoriesResponse, tagsResponse] =
             await Promise.all([
                 fetch(papersUrl),
@@ -34,11 +68,13 @@ async function loadData() {
                 fetch(tagsUrl)
             ]);
 
-        if (!papersResponse.ok || !categoriesResponse.ok || !tagsResponse.ok) {
+        if (!papersResponse.ok ||
+            !categoriesResponse.ok ||
+            !tagsResponse.ok) {
             throw new Error("Could not load JSON files.");
         }
 
-        papers = await papersResponse.json();
+        const originalPapers = await papersResponse.json();
         categories = await categoriesResponse.json();
         tags = await tagsResponse.json();
 
@@ -46,21 +82,27 @@ async function loadData() {
             localStorage.getItem("kooraLocalPapers") || "[]"
         );
 
-        if (Array.isArray(savedPapers)) {
-            papers = [...papers, ...savedPapers];
-        }
+        papers = [
+            ...(Array.isArray(originalPapers) ? originalPapers : []),
+            ...(Array.isArray(savedPapers) ? savedPapers : [])
+        ];
 
         loadFilters();
         renderPapers();
 
     } catch (error) {
         console.error(error);
-        paperList.innerHTML =
-            "<p>Unable to load papers. Check JSON files and Live Server.</p>";
+
+        if (paperList) {
+            paperList.innerHTML =
+                "<p>Unable to load papers. Check JSON files and Live Server.</p>";
+        }
     }
 }
 
 function addFilterOptions(select, items) {
+    if (!select) return;
+
     items.forEach(item => {
         const exists = Array.from(select.options).some(
             option => option.value == item.id
@@ -78,42 +120,62 @@ function loadFilters() {
 }
 
 function renderPapers() {
-    const searchText = searchInput.value.toLowerCase().trim();
-    const selectedCategory = categoryFilter.value;
-    const selectedTag = tagFilter.value;
-    const selectedVisibility = visibilityFilter.value;
+    if (!paperList) return;
+
+    const session = getSession();
+
+    if (!session) {
+        window.location.href = "../index.html";
+        return;
+    }
+
+    const searchText = (searchInput?.value || "").toLowerCase().trim();
+    const selectedCategory = categoryFilter?.value || "all";
+    const selectedTag = tagFilter?.value || "all";
+    const selectedVisibility = visibilityFilter?.value || "all";
 
     const filteredPapers = papers.filter(paper => {
+        // Access control is applied before user-selected filters.
+        if (!canViewPaper(paper, session)) return false;
+
         const searchableText = [
             paper.title,
             paper.abstract,
             (paper.authors || []).join(" "),
-            paper.doi
+            paper.doi,
+            paper.ownerName
         ].join(" ").toLowerCase();
 
         const matchesSearch = searchableText.includes(searchText);
 
         const matchesCategory =
-            !selectedCategory || selectedCategory === "all" ||
-            paper.categoryId == selectedCategory;
+            selectedCategory === "all" ||
+            !selectedCategory ||
+            String(paper.categoryId) === String(selectedCategory);
 
         const matchesTag =
-            !selectedTag || selectedTag === "all" ||
-            (paper.tagIds || []).includes(Number(selectedTag));
+            selectedTag === "all" ||
+            !selectedTag ||
+            (paper.tagIds || []).some(
+                id => String(id) === String(selectedTag)
+            );
 
         const matchesVisibility =
-            !selectedVisibility || selectedVisibility === "all" ||
-            paper.visibility === selectedVisibility;
+            selectedVisibility === "all" ||
+            !selectedVisibility ||
+            normalizeVisibility(paper.visibility) ===
+                normalizeVisibility(selectedVisibility);
 
-        return paper.isDeleted !== true &&
-            matchesSearch &&
+        return matchesSearch &&
             matchesCategory &&
             matchesTag &&
             matchesVisibility;
     });
 
-    resultCount.textContent =
-        `${filteredPapers.length} papers found`;
+    if (resultCount) {
+        resultCount.textContent =
+            `${filteredPapers.length} papers found`;
+    }
 
     if (filteredPapers.length === 0) {
         paperList.innerHTML = "<p>No papers found.</p>";
@@ -122,11 +184,13 @@ function renderPapers() {
 
     paperList.innerHTML = filteredPapers.map(paper => {
         const category = categories.find(
-            c => c.id == paper.categoryId
+            c => String(c.id) === String(paper.categoryId)
         );
 
         const paperTags = tags.filter(tag =>
-            (paper.tagIds || []).includes(Number(tag.id))
+            (paper.tagIds || []).some(
+                id => String(id) === String(tag.id)
+            )
         );
 
         return `
@@ -146,12 +210,13 @@ function renderPapers() {
                     ${escapeHtml(category?.name || "Uncategorized")}</p>
 
                 <p><strong>Tags:</strong>
-                    ${paperTags.map(tag =>
-                        escapeHtml(tag.name)
-                    ).join(", ")}</p>
+                    ${paperTags.map(tag => escapeHtml(tag.name)).join(", ")}</p>
 
                 <p><strong>Visibility:</strong>
-                    ${escapeHtml(paper.visibility)}</p>
+                    ${escapeHtml(normalizeVisibility(paper.visibility))}</p>
+
+                <p><strong>Owner:</strong>
+                    ${escapeHtml(paper.ownerName || "Unknown")}</p>
 
                 <p>${escapeHtml(paper.abstract)}</p>
 
@@ -166,13 +231,24 @@ function openPaperDetails(id) {
         `paper-details.html?id=${id}`;
 }
 
-searchInput.addEventListener("input", renderPapers);
-categoryFilter.addEventListener("change", renderPapers);
-tagFilter.addEventListener("change", renderPapers);
-visibilityFilter.addEventListener("change", renderPapers);
+if (searchInput) {
+    searchInput.addEventListener("input", renderPapers);
+}
+
+if (categoryFilter) {
+    categoryFilter.addEventListener("change", renderPapers);
+}
+
+if (tagFilter) {
+    tagFilter.addEventListener("change", renderPapers);
+}
+
+if (visibilityFilter) {
+    visibilityFilter.addEventListener("change", renderPapers);
+}
 
 if (addPaperBtn) {
-    addPaperBtn.addEventListener("click", function() {
+    addPaperBtn.addEventListener("click", () => {
         window.location.href = "add-paper.html";
     });
 }

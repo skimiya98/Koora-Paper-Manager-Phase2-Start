@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Tag Suggestions | Koora Paper Manager</title>
 
     <link rel="stylesheet" href="../css/style.css">
@@ -24,6 +25,11 @@
             margin-bottom: 25px;
         }
 
+        .suggestions-header a {
+            color: #197c83;
+            text-decoration: none;
+        }
+
         .suggestion-card {
             background: white;
             border: 1px solid #e5e7eb;
@@ -34,7 +40,13 @@
 
         .suggestion-card h3 {
             margin-top: 0;
-            color: #333;
+            color: #123b4a;
+        }
+
+        .suggestion-type {
+            color: #197c83;
+            font-size: 13px;
+            font-weight: 600;
         }
 
         .suggestion-info {
@@ -58,6 +70,16 @@
             background: #fff3cd;
             color: #856404;
             font-size: 13px;
+        }
+
+        .suggestion-status.approved {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .suggestion-status.rejected {
+            background: #f8d7da;
+            color: #842029;
         }
 
         .suggestion-actions {
@@ -98,26 +120,29 @@
 
 <body>
 
-    <main class="suggestions-container">
+<main class="suggestions-container">
 
-        <div class="suggestions-header">
-            <div>
-                <h1>Tag Suggestions</h1>
-                <p>Review and manage suggestions submitted for research papers.</p>
-            </div>
-
-            <a href="papers.html">Back to Paper Library</a>
+    <div class="suggestions-header">
+        <div>
+            <h1>Suggestion Management</h1>
+            <p>
+                Review new tag suggestions and paper corrections.
+            </p>
         </div>
 
-        <div id="suggestionsList">
-            <p class="empty-message">Loading suggestions...</p>
-        </div>
+        <a href="admin-dashboard.html">
+            ← Back to Admin Dashboard
+        </a>
+    </div>
 
-    </main>
+    <div id="suggestionsList">
+        <p class="empty-message">Loading suggestions...</p>
+    </div>
 
-    <!-- Activity tracking must load before the main script -->
-    <script src="../js/activity.js"></script>
-    <script src="../js/tag-suggestions.js"></script>
+</main>
+
+<script src="../js/activity.js"></script>
+<script src="../js/tag-suggestions.js"></script>
 
 </body>
 </html>

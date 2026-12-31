@@ -1,23 +1,18 @@
 
+"use strict";
+
 async function loadJSON(path) {
-    try {
-        const response = await fetch(path);
+    const response = await fetch(path);
 
-        if (!response.ok) {
-            throw new Error("Could not load " + path);
-        }
-
-        const data = await response.json();
-
-        return Array.isArray(data) ? data : [];
-
-    } catch (error) {
-        console.error(error);
-        return [];
+    if (!response.ok) {
+        throw new Error("Could not load " + path);
     }
+
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
 }
 
-function getLocalData(key, fallback) {
+function getLocalData(key, fallback = []) {
     try {
         const saved = localStorage.getItem(key);
 
@@ -27,7 +22,8 @@ function getLocalData(key, fallback) {
 
         return Array.isArray(parsed) ? parsed : fallback;
 
-    } catch {
+    } catch (error) {
+        console.error(`Error reading ${key}:`, error);
         return fallback;
     }
 }
@@ -42,6 +38,14 @@ function escapeHTML(value) {
     })[char]);
 }
 
+function setText(elementId, value) {
+    const element = document.getElementById(elementId);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
 function addRows(elementId, rows, emptyMessage, columnCount) {
     const element = document.getElementById(elementId);
 
@@ -50,7 +54,9 @@ function addRows(elementId, rows, emptyMessage, columnCount) {
     if (!rows.length) {
         element.innerHTML = `
             <tr>
-                <td colspan="${columnCount}">${emptyMessage}</td>
+                <td colspan="${columnCount}">
+                    ${escapeHTML(emptyMessage)}
+                </td>
             </tr>
         `;
         return;
@@ -59,169 +65,228 @@ function addRows(elementId, rows, emptyMessage, columnCount) {
     element.innerHTML = rows.join("");
 }
 
+function mergeById(originalItems, localItems) {
+    const result = new Map();
+
+    [...originalItems, ...localItems].forEach(item => {
+        if (!item || item.id === undefined || item.id === null) {
+            return;
+        }
+
+        result.set(String(item.id), item);
+    });
+
+    return Array.from(result.values());
+}
+
+function formatDate(value) {
+    if (!value) return "Unknown date";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return date.toLocaleString();
+}
+
 async function loadReports() {
+    try {
+        const [
+            originalUsers,
+            originalPapers,
+            categories,
+            originalTags
+        ] = await Promise.all([
+            loadJSON("../data/users.json"),
+            loadJSON("../data/papers.json"),
+            loadJSON("../data/categories.json"),
+            loadJSON("../data/tags.json")
+        ]);
 
-    const [
-        originalUsers,
-        originalPapers,
-        categories,
-        originalTags
-    ] = await Promise.all([
-        loadJSON("../data/users.json"),
-        loadJSON("../data/papers.json"),
-        loadJSON("../data/categories.json"),
-        loadJSON("../data/tags.json")
-    ]);
+        // Merge Users
+        const localUsers = getLocalData("kooraUsers");
 
-    const users = getLocalData("kooraUsers", originalUsers);
+        const users = mergeById(
+            originalUsers,
+            localUsers
+        );
 
-    const localPapers = getLocalData("kooraLocalPapers", []);
+        // Merge Papers
+        const localPapers = getLocalData("kooraLocalPapers");
 
-    const localTags = getLocalData("kooraLocalTags", []);
+        const papers = mergeById(
+            originalPapers,
+            localPapers
+        ).filter(paper => paper.isDeleted !== true);
 
-    const papers = [
-        ...originalPapers.filter(p => !p.isDeleted),
-        ...localPapers.filter(p => !p.isDeleted)
-    ];
+        // Merge Tags
+        const localTags = getLocalData("kooraLocalTags");
+        const deletedTagIds = getLocalData("kooraDeletedTagIds");
+        const tagOverrides = getLocalData("kooraTagOverrides");
 
-    const tags = [
-        ...originalTags,
-        ...localTags
-    ];
+        const overrideMap = new Map(
+            tagOverrides
+                .filter(tag => tag && tag.id !== undefined)
+                .map(tag => [String(tag.id), tag.name])
+        );
 
-    // 1. User Report
+        const updatedOriginalTags = originalTags.map(tag => ({
+            ...tag,
+            name: overrideMap.get(String(tag.id)) ?? tag.name
+        }));
 
-    const activeUsers = users.filter(
-        user => user.status === "Active"
-    ).length;
+        const allTags = mergeById(
+            updatedOriginalTags,
+            localTags
+        );
 
-    document.getElementById("totalUsers").textContent =
-        users.length;
+        const deletedIds = new Set(
+            deletedTagIds.map(String)
+        );
 
-    document.getElementById("activeUsers").textContent =
-        activeUsers;
+        const tags = allTags.filter(
+            tag => !deletedIds.has(String(tag.id))
+        );
 
-    document.getElementById("inactiveUsers").textContent =
-        users.length - activeUsers;
+        // 1. User Report
+        const activeUsers = users.filter(
+            user => String(user.status || "").toUpperCase() === "ACTIVE"
+        ).length;
 
-    addRows(
-        "usersReport",
-        users.map(user => `
-            <tr>
-                <td>${escapeHTML(user.name)}</td>
-                <td>${escapeHTML(user.email)}</td>
-                <td>${escapeHTML(user.role)}</td>
-                <td>${escapeHTML(user.status)}</td>
-            </tr>
-        `),
-        "No users found.",
-        4
-    );
+        const inactiveUsers = users.length - activeUsers;
 
-    // 2. Paper Report
+        setText("totalUsers", users.length);
+        setText("activeUsers", activeUsers);
+        setText("inactiveUsers", inactiveUsers);
 
-    const publicPapers = papers.filter(
-        paper => paper.visibility === "PUBLIC"
-    ).length;
-
-    document.getElementById("totalPapers").textContent =
-        papers.length;
-
-    document.getElementById("publicPapers").textContent =
-        publicPapers;
-
-    document.getElementById("privatePapers").textContent =
-        papers.length - publicPapers;
-
-    addRows(
-        "papersReport",
-        papers.map(paper => `
-            <tr>
-                <td>${escapeHTML(paper.title)}</td>
-                <td>${escapeHTML(
-                    Array.isArray(paper.authors)
-                        ? paper.authors.join(", ")
-                        : paper.authors
-                )}</td>
-                <td>${escapeHTML(paper.year)}</td>
-                <td>${escapeHTML(paper.visibility)}</td>
-            </tr>
-        `),
-        "No papers found.",
-        4
-    );
-
-    // 3. User Activity Report
-
-    const activities = getLocalData("kooraActivityLog", []);
-
-    const activityRows = activities.map(activity => `
-        <tr>
-            <td>${escapeHTML(activity.user)}</td>
-            <td>${escapeHTML(activity.action)}</td>
-            <td>${escapeHTML(activity.date)}</td>
-        </tr>
-    `);
-
-    addRows(
-        "activityReport",
-        activityRows,
-        "No activities have been recorded yet.",
-        3
-    );
-
-    // 4. Categories Report
-
-    document.getElementById("totalCategories").textContent =
-        categories.length;
-
-    addRows(
-        "categoriesReport",
-        categories.map(category => {
-
-            const count = papers.filter(
-                paper =>
-                    Number(paper.categoryId) === Number(category.id)
-            ).length;
-
-            return `
+        addRows(
+            "usersReport",
+            users.map(user => `
                 <tr>
-                    <td>${escapeHTML(category.name)}</td>
-                    <td>${count}</td>
+                    <td>${escapeHTML(user.name)}</td>
+                    <td>${escapeHTML(user.email)}</td>
+                    <td>${escapeHTML(user.role)}</td>
+                    <td>${escapeHTML(user.status)}</td>
                 </tr>
-            `;
-        }),
-        "No categories found.",
-        2
-    );
+            `),
+            "No users found.",
+            4
+        );
 
-    // 5. Tags Report
+        // 2. Paper Report
+        const publicPapers = papers.filter(
+            paper => String(paper.visibility || "").toUpperCase() === "PUBLIC"
+        ).length;
 
-    document.getElementById("totalTags").textContent =
-        tags.length;
+        const privatePapers = papers.filter(
+            paper => String(paper.visibility || "").toUpperCase() === "PRIVATE"
+        ).length;
 
-    addRows(
-        "tagsReport",
-        tags.map(tag => {
+        setText("totalPapers", papers.length);
+        setText("publicPapers", publicPapers);
+        setText("privatePapers", privatePapers);
 
-            const count = papers.filter(
-                paper =>
-                    Array.isArray(paper.tagIds) &&
-                    paper.tagIds.some(
-                        id => Number(id) === Number(tag.id)
-                    )
-            ).length;
-
-            return `
+        addRows(
+            "papersReport",
+            papers.map(paper => `
                 <tr>
-                    <td>${escapeHTML(tag.name)}</td>
-                    <td>${count}</td>
+                    <td>${escapeHTML(paper.title)}</td>
+                    <td>${escapeHTML(
+                        Array.isArray(paper.authors)
+                            ? paper.authors.join(", ")
+                            : paper.authors
+                    )}</td>
+                    <td>${escapeHTML(paper.year)}</td>
+                    <td>${escapeHTML(paper.visibility)}</td>
                 </tr>
-            `;
-        }),
-        "No tags found.",
-        2
-    );
+            `),
+            "No papers found.",
+            4
+        );
+
+        // 3. User Activity Report
+        const activities = getLocalData("kooraActivityLog");
+
+        const sortedActivities = [...activities].sort(
+            (a, b) => new Date(b.date || 0) - new Date(a.date || 0)
+        );
+
+        addRows(
+            "activityReport",
+            sortedActivities.map(activity => `
+                <tr>
+                    <td>${escapeHTML(activity.user)}</td>
+                    <td>${escapeHTML(activity.action)}</td>
+                    <td>${escapeHTML(formatDate(activity.date))}</td>
+                </tr>
+            `),
+            "No activities have been recorded yet.",
+            3
+        );
+
+        // 4. Categories Report
+        setText("totalCategories", categories.length);
+
+        addRows(
+            "categoriesReport",
+            categories.map(category => {
+                const count = papers.filter(
+                    paper =>
+                        Number(paper.categoryId) === Number(category.id)
+                ).length;
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(category.name)}</td>
+                        <td>${count}</td>
+                    </tr>
+                `;
+            }),
+            "No categories found.",
+            2
+        );
+
+        // 5. Tags Report
+        setText("totalTags", tags.length);
+
+        addRows(
+            "tagsReport",
+            tags.map(tag => {
+                const count = papers.filter(
+                    paper =>
+                        Array.isArray(paper.tagIds) &&
+                        paper.tagIds.some(
+                            id => String(id) === String(tag.id)
+                        )
+                ).length;
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(tag.name)}</td>
+                        <td>${count}</td>
+                    </tr>
+                `;
+            }),
+            "No tags found.",
+            2
+        );
+
+    } catch (error) {
+        console.error("Reports Loading Error:", error);
+
+        const container = document.querySelector(".reports-container");
+
+        if (container) {
+            const errorMessage = document.createElement("p");
+            errorMessage.textContent =
+                "Could not load reports. Please check the data files and use Live Server.";
+
+            errorMessage.style.color = "red";
+            container.prepend(errorMessage);
+        }
+    }
 }
 
 document.addEventListener("DOMContentLoaded", loadReports);

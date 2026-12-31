@@ -1,125 +1,243 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tag Management | Koora Paper Manager</title>
+
+    <title>Tags Management | Koora Paper Manager</title>
+
     <link rel="stylesheet" href="../css/style.css">
 
     <style>
         .tags-container {
-            max-width: 1000px;
-            margin: 35px auto;
+            max-width: 1100px;
+            margin: 40px auto;
             padding: 20px;
         }
 
         .tags-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
             margin-bottom: 25px;
         }
 
-        .tags-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
+        .tags-header h1 {
+            margin-bottom: 8px;
         }
 
-        .tag-card {
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .tag-name {
-            font-weight: 600;
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            text-decoration: none;
             color: #333;
         }
 
-        .tag-count {
-            font-size: 13px;
-            color: #777;
-            margin-top: 5px;
+        .tag-form-section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
         }
 
         .tag-form {
             display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
         }
 
         .tag-form input {
             flex: 1;
-            min-width: 180px;
-            padding: 11px;
+            min-width: 0;
+            padding: 12px;
             border: 1px solid #ddd;
-            border-radius: 7px;
+            border-radius: 8px;
+            font-size: 15px;
         }
 
         .tag-form button {
-            padding: 11px 20px;
+            padding: 12px 22px;
             border: none;
-            border-radius: 7px;
-            background: #333;
+            border-radius: 8px;
+            background: #197c83;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tag-form button:hover {
+            background: #125f65;
+        }
+
+        .tag-message {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .tags-section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+        }
+
+        .tags-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tag-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .tag-name {
+            font-weight: bold;
+            color: #1d3038;
+            overflow-wrap: anywhere;
+        }
+
+        .tag-count {
+            margin-top: 6px;
+            color: #718087;
+            font-size: 13px;
+        }
+
+        .tag-actions {
+            display: flex;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .tag-action-button {
+            padding: 7px 11px;
+            border: none;
+            border-radius: 6px;
+            background: #197c83;
             color: white;
             cursor: pointer;
         }
 
-        .tag-form button:hover {
-            background: #555;
+        .tag-action-button.delete {
+            background: #c0392b;
         }
 
-        .tag-message {
-            margin-bottom: 15px;
-            color: #287a45;
+        .tag-action-button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+            opacity: .7;
+        }
+
+        .tag-help {
+            margin-top: 15px;
+            color: #718087;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .tags-container {
+                margin: 20px auto;
+                padding: 12px;
+            }
+
+            .tag-form {
+                flex-direction: column;
+            }
+
+            .tag-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<main class="tags-container">
+    <main class="tags-container">
 
-    <div class="tags-header">
-        <div>
-            <h1>Tag Management</h1>
-            <p>Manage the tags used to organize research papers.</p>
-        </div>
+        <header class="tags-header">
+            <h1>Tags Management</h1>
 
-        <a href="admin-dashboard.html">Back to Admin Dashboard</a>
-    </div>
+            <p>
+                Manage research paper tags and categories.
+            </p>
 
-    <form class="tag-form" id="tagForm">
-        <input
-            type="text"
-            id="tagName"
-            placeholder="Enter a new tag name"
-            required
-        >
+            <a class="back-link" href="admin-dashboard.html">
+                &larr; Back to Admin Dashboard
+            </a>
+        </header>
 
-        <button type="submit">Add Tag</button>
-    </form>
+        <section class="tag-form-section">
 
-    <p id="tagMessage" class="tag-message"></p>
+            <h2>Add or Edit Tag</h2>
 
-    <div class="tags-grid" id="tagsGrid">
-        <p>Loading tags...</p>
-    </div>
+            <form id="tagForm" class="tag-form">
 
-</main>
+                <input
+                    type="text"
+                    id="tagName"
+                    name="tagName"
+                    placeholder="Enter tag name"
+                    minlength="2"
+                    maxlength="50"
+                    required
+                >
 
-<script src="../js/activity.js"></script>
-<script src="../js/tags.js"></script>
+                <button type="submit">
+                    Add Tag
+                </button>
+
+            </form>
+
+            <p
+                id="tagMessage"
+                class="tag-message"
+                aria-live="polite"
+            ></p>
+
+        </section>
+
+        <section class="tags-section">
+
+            <h2>Existing Tags</h2>
+
+            <div
+                id="tagsGrid"
+                class="tags-grid"
+                aria-live="polite"
+            >
+                <p>Loading tags...</p>
+            </div>
+
+            <p class="tag-help">
+                Tags assigned to research papers cannot be deleted.
+                Remove the tag from all associated papers before deleting it.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Load Activity Tracker First -->
+    <script src="../js/activity.js"></script>
+
+    <!-- Load Tags Management After Activity Tracker -->
+    <script src="../js/tags.js"></script>
 
 </body>
 </html>

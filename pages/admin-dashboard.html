@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Admin Dashboard | Koora Paper Manager</title>
+
     <link rel="stylesheet" href="../css/style.css">
 
     <style>
@@ -97,6 +99,102 @@
             margin-top: 35px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.08);
         }
+
+        /* Activity Log */
+
+        .activity-section {
+            margin-top: 35px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .activity-item {
+            padding: 16px;
+            border: 1px solid #e7edef;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .activity-main {
+            min-width: 0;
+        }
+
+        .activity-main strong {
+            display: block;
+            color: #1d3038;
+            margin-bottom: 5px;
+        }
+
+        .activity-details {
+            color: #718087;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .activity-meta {
+            color: #718087;
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .activity-empty {
+            color: #718087;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .activity-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .activity-button {
+            border: 1px solid #dce5e7;
+            background: white;
+            padding: 8px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            color: #1d3038;
+        }
+
+        .activity-button:hover {
+            background: #e8f3f2;
+        }
+
+        @media (max-width: 600px) {
+            .admin-container {
+                padding: 12px;
+            }
+
+            .activity-section {
+                padding: 16px;
+            }
+
+            .activity-meta {
+                text-align: left;
+            }
+        }
     </style>
 </head>
 
@@ -117,6 +215,12 @@
         <h2>System Overview</h2>
 
         <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <p id="totalUsers">0</p>
+            </div>
+
             <div class="stat-card">
                 <h3>Total Papers</h3>
                 <p id="totalPapers">0</p>
@@ -141,10 +245,12 @@
                 <h3>Total Tags</h3>
                 <p id="totalTags">0</p>
             </div>
+
         </div>
     </section>
 
     <section class="management-section">
+
         <h2>Management Tools</h2>
 
         <div class="management-grid">
@@ -179,19 +285,51 @@
                 <span>View system reports and statistics</span>
             </a>
 
-
         </div>
     </section>
 
+    <section class="activity-section">
+
+        <div class="activity-header">
+
+            <div>
+                <h2>Recent Activity</h2>
+                <p>Latest actions performed in the system</p>
+            </div>
+
+            <div class="activity-actions">
+                <button
+                    type="button"
+                    class="activity-button"
+                    id="refreshActivityBtn">
+                    Refresh
+                </button>
+            </div>
+
+        </div>
+
+        <div class="activity-list" id="activityList">
+            <p class="activity-empty">Loading activities...</p>
+        </div>
+
+    </section>
+
     <section class="system-info">
+
         <h2>System Information</h2>
+
         <p><strong>Application:</strong> Koora Paper Manager</p>
         <p><strong>Panel:</strong> Administration Dashboard</p>
         <p><strong>Current Version:</strong> Frontend Prototype</p>
+
     </section>
 
 </div>
 
+<!-- Activity Tracker -->
+<script src="../js/activity.js"></script>
+
+<!-- Admin Dashboard -->
 <script src="../js/admin-dashboard.js"></script>
 
 </body>

@@ -37,9 +37,7 @@
             gap: 15px;
         }
 
-        h1 {
-            font-size: 25px;
-        }
+        h1 { font-size: 25px; }
 
         .back-link {
             color: #3976c5;
@@ -59,9 +57,7 @@
             gap: 8px;
         }
 
-        .full-width {
-            grid-column: 1 / -1;
-        }
+        .full-width { grid-column: 1 / -1; }
 
         label {
             font-size: 14px;
@@ -96,6 +92,11 @@
             font-size: 14px;
         }
 
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
         .submit-btn {
             background: #3976c5;
             color: white;
@@ -109,17 +110,12 @@
         #message {
             margin-top: 15px;
             font-size: 14px;
+            line-height: 1.6;
         }
 
         @media (max-width: 600px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .full-width {
-                grid-column: auto;
-            }
-
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: auto; }
             .header {
                 align-items: flex-start;
                 flex-direction: column;
@@ -224,14 +220,15 @@
 
             <div class="form-group full-width">
                 <label for="pdf">Upload PDF *</label>
-                <input type="file" id="pdf" accept=".pdf,application/pdf"
-                       required>
+                <input type="file" id="pdf"
+                       accept=".pdf,application/pdf" required>
+                <small>Maximum file size: 20 MB.</small>
             </div>
 
         </div>
 
         <div class="buttons">
-            <button type="submit" class="submit-btn">
+            <button type="submit" class="submit-btn" id="submitButton">
                 Submit Paper
             </button>
 
@@ -240,7 +237,7 @@
             </button>
         </div>
 
-        <p id="message"></p>
+        <p id="message" role="status"></p>
 
     </form>
 </div>
@@ -248,35 +245,148 @@
 <script src="../js/activity.js"></script>
 
 <script>
-    const form = document.getElementById("paperForm");
-    const message = document.getElementById("message");
+const form = document.getElementById("paperForm");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
 
-    form.addEventListener("submit", function(event) {
-        event.preventDefault();
+const MAX_PDF_SIZE = 20 * 1024 * 1024;
+const DB_NAME = "KooraPaperDB";
+const STORE_NAME = "paperFiles";
 
-        const pdf = document.getElementById("pdf").files[0];
-        const option = Number(
-            document.getElementById("uploadOption").value
+function showMessage(text, color = "red") {
+    message.style.color = color;
+    message.textContent = text;
+}
+
+function getSession() {
+    try {
+        return JSON.parse(localStorage.getItem("kooraSession"));
+    } catch {
+        return null;
+    }
+}
+
+function openDatabase() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, {
+                    keyPath: "paperId"
+                });
+            }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function savePdf(paperId, file) {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+
+        store.put({
+            paperId: String(paperId),
+            fileName: file.name,
+            fileType: file.type || "application/pdf",
+            fileBlob: file,
+            savedAt: new Date().toISOString()
+        });
+
+        transaction.oncomplete = () => {
+            db.close();
+            resolve();
+        };
+
+        transaction.onerror = () => {
+            db.close();
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+            db.close();
+            reject(transaction.error);
+        };
+    });
+}
+
+function getNextPaperId(savedPapers) {
+    const ids = savedPapers
+        .map(paper => Number(paper.id))
+        .filter(Number.isFinite);
+
+    return Math.max(Date.now(), ...ids.map(id => id + 1));
+}
+
+const session = getSession();
+
+if (!session) {
+    window.location.href = "../index.html";
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const currentSession = getSession();
+
+    if (!currentSession) {
+        window.location.href = "../index.html";
+        return;
+    }
+
+    const pdf = document.getElementById("pdf").files[0];
+    const option = Number(
+        document.getElementById("uploadOption").value
+    );
+
+    if (!pdf || (
+        pdf.type !== "application/pdf" &&
+        !pdf.name.toLowerCase().endsWith(".pdf")
+    )) {
+        showMessage("Please select a valid PDF file.");
+        return;
+    }
+
+    if (pdf.size > MAX_PDF_SIZE) {
+        showMessage("PDF file must not exceed 20 MB.");
+        return;
+    }
+
+    if (option < 1 || option > 4) {
+        showMessage(
+            "This upload option requires an active subscription.",
+            "#c27a00"
+        );
+        return;
+    }
+
+    if (!form.reportValidity()) return;
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving...";
+
+    let paperId;
+
+    try {
+        const savedPapers = JSON.parse(
+            localStorage.getItem("kooraLocalPapers") || "[]"
         );
 
-        if (!pdf || (
-            pdf.type !== "application/pdf" &&
-            !pdf.name.toLowerCase().endsWith(".pdf")
-        )) {
-            message.style.color = "red";
-            message.textContent = "Please select a valid PDF file.";
-            return;
+        if (!Array.isArray(savedPapers)) {
+            throw new Error("Invalid saved papers data.");
         }
 
-        if (option > 4) {
-            message.style.color = "#c27a00";
-            message.textContent =
-                "This option requires an active subscription.";
-            return;
-        }
+        paperId = getNextPaperId(savedPapers);
 
         const newPaper = {
-            id: Date.now(),
+            id: paperId,
             title: document.getElementById("title").value.trim(),
 
             authors: document.getElementById("authors").value
@@ -299,36 +409,69 @@
             uploadOption: option,
 
             abstract: document.getElementById("abstract").value.trim(),
-            pdfPath: pdf.name,
+
+            ownerId: currentSession.id,
+            ownerName: currentSession.name,
+
+            pdfPath: `indexeddb:${paperId}`,
             isDeleted: false
         };
 
-        try {
-            const savedPapers = JSON.parse(
-                localStorage.getItem("kooraLocalPapers") || "[]"
-            );
+        // Save the actual PDF file first.
+        await savePdf(paperId, pdf);
 
+        try {
             savedPapers.push(newPaper);
 
             localStorage.setItem(
                 "kooraLocalPapers",
                 JSON.stringify(savedPapers)
             );
-
-            message.style.color = "green";
-            message.textContent = "Paper saved successfully!";
-
-            form.reset();
-
-        } catch (error) {
-            console.error(error);
-            message.style.color = "red";
-            message.textContent = "Could not save the paper.";
+        } catch (storageError) {
+            throw new Error(
+                "Could not save paper information: " + storageError.message
+            );
         }
-    });
+
+        showMessage("Paper saved successfully!", "green");
+        form.reset();
+
+        setTimeout(() => {
+            window.location.href = `paper-details.html?id=${encodeURIComponent(paperId)}`;
+        }, 700);
+
+    } catch (error) {
+        console.error("Paper save error:", error);
+
+        // Remove the stored PDF if saving the paper record failed.
+        if (paperId !== undefined) {
+            try {
+                const db = await openDatabase();
+
+                await new Promise((resolve, reject) => {
+                    const transaction = db.transaction(STORE_NAME, "readwrite");
+                    transaction.objectStore(STORE_NAME).delete(String(paperId));
+
+                    transaction.oncomplete = resolve;
+                    transaction.onerror = () => reject(transaction.error);
+                });
+
+                db.close();
+            } catch (cleanupError) {
+                console.error("PDF cleanup failed:", cleanupError);
+            }
+        }
+
+        showMessage(
+            "Could not save the paper. Check browser storage and try again."
+        );
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Paper";
+    }
+});
 </script>
 
 </body>
 </html>
-
-
