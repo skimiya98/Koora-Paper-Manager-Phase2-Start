@@ -1,0 +1,51 @@
+# Koora Paper Manager
+## Page-to-Requirements Mapping
+
+### 1. Introduction
+This document describes the relationship between the pages of Koora Paper Manager and the functional requirements implemented in Phase 2.
+
+### 2. Page Mapping
+
+| Page | Related Requirements | Description |
+|---|---|---|
+| index.html | User Access | Main entry point of the application. |
+| dashboard.html | Dashboard | Displays the user dashboard and provides access to the main features. |
+| papers.html | Paper Management | Displays the list of available research papers. |
+| add-paper.html | Paper Submission | Allows users to submit new research papers. |
+| paper-details.html | Paper Details and PDF Viewing | Displays paper information and provides PDF viewing when available. |
+| tags.html | Tag Management | Displays and manages paper tags. |
+| tag-suggestions.html | Tag Suggestion Management | Allows authors to review submitted tag suggestions. |
+| submit-suggestion.html | Tag Suggestions | Allows readers to submit suggestions with attachments. |
+| admin-dashboard.html | Administration | Provides access to administrative features. |
+| users.html | User Management | Displays and manages user information. |
+| reports.html | Reporting | Provides the main administrative reports. |
+
+### 3. Report Mapping
+
+| Report | Related Data |
+|---|---|
+| Users Report | User information |
+| Papers Report | Research paper information |
+| User Activity Report | User activity records |
+| Categories and Tags Report | Paper categories and tags |
+
+### 4. Data Files
+
+| File | Purpose |
+|---|---|
+| users.json | Stores sample user data. |
+| papers.json | Stores sample research paper data. |
+| categories.json | Stores paper categories. |
+| tags.json | Stores paper tags. |
+
+### 5. Implementation Note
+The current Phase 2 version is a front-end prototype developed using HTML, CSS, and JavaScript. JSON files and browser LocalStorage are used for sample data and client-side interactions. A real server-side backend and database have not been implemented.
+
+### 6. Conclusion
+The pages listed above provide the user-facing and administrative functionality of Koora Paper Manager Phase 2 and demonstrate the relationship between the implemented application structure and its requirements.
+### 7. GitHub Repository
+
+The source code of Koora Paper Manager Phase 2 is available on GitHub.
+
+**Repository Link:**  
+https://github.com/skimiya98/Koora-Paper-Manager-Phase2-Start
